@@ -1,0 +1,4 @@
+Flask==3.0.3
+python-dotenv==1.0.1
+elevenlabs==2.58.0
+Werkzeug==3.0.3

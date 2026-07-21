@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Gallery - AI Reel Generator{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gallery.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container gallery-container">
+    <h1 class="gallery-title">Reel Gallery</h1>
+    <p class="text-muted">New reels appear automatically after processing finishes.</p>
+    {% if reels %}
+    <div class="gallery-grid">
+        {% for reel in reels %}
+            <video src="/static/reels/{{reel}}" controls preload="metadata"></video>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">No reels have been generated yet.</div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const reelCount = {{ reels|length }};
+    let lastKnownCount = reelCount;
+
+    function checkForNewReels() {
+        if (document.hidden) {
+            return;
+        }
+
+        fetch('/gallery')
+            .then((response) => response.text())
+            .then((html) => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newReelCount = doc.querySelectorAll('.gallery-grid video').length;
+
+                if (newReelCount > lastKnownCount) {
+                    window.location.reload();
+                } else {
+                    lastKnownCount = newReelCount;
+                }
+            })
+            .catch(() => {});
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            checkForNewReels();
+        }
+    });
+
+    window.addEventListener('focus', checkForNewReels);
+    setInterval(checkForNewReels, 5000);
+</script>
+{% endblock %} 
