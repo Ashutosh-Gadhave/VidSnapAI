@@ -8,3 +8,6 @@ __pycache__/
 user_uploads/
 static/reels/
 done.txt
+.env.*
+!.env.example
+.venv/
